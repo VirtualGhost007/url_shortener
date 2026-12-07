@@ -13,9 +13,11 @@ def test_redirect():
     short_code = code.json()["short_url"].rsplit("/", 1)[-1]
     response = client.get(f'/{short_code}', follow_redirects= False)
     assert response.status_code == 302
+    assert response.headers['location'] == 'https://www.google.com/?client=safari'
 
 def test_invalid():
     response = client.get('/trial', follow_redirects=False)
-    assert response.status_code == 404 and response.json()['detail'] == 'Code is invalid'
+    assert response.status_code == 404
+    assert response.json()['detail'] == 'Code is invalid'
 
 
