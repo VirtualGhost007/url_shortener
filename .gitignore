@@ -1,2 +1,5 @@
-.venv
-.idea
+.venv/
+.idea/
+*.db
+.env
+__pycache__/
