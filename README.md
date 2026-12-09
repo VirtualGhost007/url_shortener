@@ -83,13 +83,13 @@ url_shortener/
 **Request Body:**
 ```json
 {
-  "url": "[https://www.google.com](https://www.google.com)"
+  "url": "https://www.google.com"
 }
 ```
 
 **Response (`201 Created`):**
 ```json
 {
-  "short_url": "[http://127.0.0.1:8000/aB3x9Z_q](http://127.0.0.1:8000/aB3x9Z_q)"
+  "short_url": "http://127.0.0.1:8000/aB3x9Z_q"
 }
 ```
