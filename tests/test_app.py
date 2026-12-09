@@ -1,6 +1,22 @@
 from fastapi.testclient import TestClient
 from main import app
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from database import Base, get_db
 
+test_engine = create_engine('sqlite:///:memory:', poolclass=StaticPool, connect_args={'check_same_thread': False})
+Base.metadata.create_all(bind=test_engine)
+TestingSessionLocal = sessionmaker(autoflush=False, autocommit=False, bind=test_engine)
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
 
 def test_create_link():
@@ -19,5 +35,13 @@ def test_invalid():
     response = client.get('/trial', follow_redirects=False)
     assert response.status_code == 404
     assert response.json()['detail'] == 'Code is invalid'
+
+def test_duplicate_url():
+    response1 = client.post('/links', json={'url': 'https://www.youtube.com'})
+    response2 = client.post('/links', json={'url': 'https://www.youtube.com'})
+
+    assert response1.status_code == 201
+    assert response2.status_code == 200
+    assert response1.json()['short_url'] == response2.json()['short_url']
 
 
