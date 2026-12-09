@@ -53,5 +53,13 @@ def create_link(link: LinkCreate, request: Request, response: Response, db: Sess
                     response.status_code = 200
                     return {'short_url': str(request.base_url) + saved.short_code}
 
+@app.delete('/links/{short_code}', status_code=204)
+def delete_link(short_code: str, db: Session = Depends(get_db)):
+    saved = db.get(Link, short_code)
+    if saved:
+        db.delete(saved)
+        db.commit()
+    else:
+        raise HTTPException(404, 'Code is invalid')
 
 

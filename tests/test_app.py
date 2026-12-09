@@ -44,4 +44,14 @@ def test_duplicate_url():
     assert response2.status_code == 200
     assert response1.json()['short_url'] == response2.json()['short_url']
 
+def test_delete_link():
+    response = client.post('/links', json= {'url': 'https://www.google.com/?client=safari'})
+    short_code = response.json()['short_url'].rsplit('/', 1)[-1]
+
+    delete_res = client.delete(f'/links/{short_code}')
+    assert delete_res.status_code == 204
+
+    get_res = client.get(f'/{short_code}', follow_redirects=False)
+    assert get_res.status_code == 404
+
 
